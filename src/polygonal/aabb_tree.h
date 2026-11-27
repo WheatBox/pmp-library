@@ -6,6 +6,7 @@
 #include "pmp/predicates.h"
 
 #include <algorithm>
+#include <array>
 #include <concepts>
 #include <numeric>
 #include <optional>

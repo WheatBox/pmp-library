@@ -38,8 +38,8 @@ void catmull_clark_subdivision(SurfaceMesh& mesh,
         // boundary or feature edge?
         if (mesh.is_boundary(e) || (efeature && efeature[e]))
         {
-            epoint[e] =
-                0.5f * (points[mesh.vertex(e, 0)] + points[mesh.vertex(e, 1)]);
+            epoint[e] = Scalar(0.5) *
+                        (points[mesh.vertex(e, 0)] + points[mesh.vertex(e, 1)]);
         }
 
         // interior edge
@@ -366,8 +366,8 @@ void quad_tri_subdivision(SurfaceMesh& mesh, BoundaryHandling boundary_handling)
     // split each edge evenly into two parts
     for (auto e : mesh.edges())
     {
-        mesh.insert_vertex(
-            e, 0.5f * (points[mesh.vertex(e, 0)] + points[mesh.vertex(e, 1)]));
+        mesh.insert_vertex(e, Scalar(0.5) * (points[mesh.vertex(e, 0)] +
+                                             points[mesh.vertex(e, 1)]));
     }
 
     // subdivide faces without repositioning
@@ -423,14 +423,14 @@ void quad_tri_subdivision(SurfaceMesh& mesh, BoundaryHandling boundary_handling)
             }
             else
             {
-                new_pos[v] = 0.5 * points[v];
+                new_pos[v] = Scalar(0.5) * points[v];
 
                 // add neighboring vertices on boundary
                 for (auto vv : mesh.vertices(v))
                 {
                     if (mesh.is_boundary(vv))
                     {
-                        new_pos[v] += 0.25 * points[vv];
+                        new_pos[v] += Scalar(0.25) * points[vv];
                     }
                 }
             }
@@ -450,13 +450,13 @@ void quad_tri_subdivision(SurfaceMesh& mesh, BoundaryHandling boundary_handling)
             if (n_quads == 0)
             {
                 // vertex is surrounded only by triangles
-                const double a =
+                const Scalar a =
                     2.0 *
                     pow(3.0 / 8.0 +
                             (std::cos(2.0 * std::numbers::pi / n_faces) - 1.0) /
                                 4.0,
                         2.0);
-                const double b = (1.0 - a) / n_faces;
+                const Scalar b = (1.0 - a) / n_faces;
 
                 new_pos[v] = a * points[v];
                 for (auto vv : mesh.vertices(v))
@@ -467,9 +467,9 @@ void quad_tri_subdivision(SurfaceMesh& mesh, BoundaryHandling boundary_handling)
             else if (n_quads == n_faces)
             {
                 // vertex is surrounded only by quads
-                const double c = (n_faces - 3.0) / n_faces;
-                const double d = 2.0 / pow(n_faces, 2.0);
-                const double e = 1.0 / pow(n_faces, 2.0);
+                const Scalar c = (n_faces - 3.0) / n_faces;
+                const Scalar d = 2.0 / pow(n_faces, 2.0);
+                const Scalar e = 1.0 / pow(n_faces, 2.0);
 
                 new_pos[v] = c * points[v];
                 for (auto h : mesh.halfedges(v))
@@ -482,10 +482,10 @@ void quad_tri_subdivision(SurfaceMesh& mesh, BoundaryHandling boundary_handling)
             else
             {
                 // vertex is surrounded by triangles and quads
-                const double alpha =
+                const Scalar alpha =
                     1.0 / (1.0 + 0.5 * n_faces + 0.25 * n_quads);
-                const double beta = 0.5 * alpha;
-                const double gamma = 0.25 * alpha;
+                const Scalar beta = 0.5 * alpha;
+                const Scalar gamma = 0.25 * alpha;
 
                 new_pos[v] = alpha * points[v];
                 for (auto h : mesh.halfedges(v))
@@ -518,8 +518,8 @@ void linear_subdivision(SurfaceMesh& mesh)
     // linear subdivision of edges
     for (auto e : mesh.edges())
     {
-        mesh.insert_vertex(
-            e, 0.5f * (points[mesh.vertex(e, 0)] + points[mesh.vertex(e, 1)]));
+        mesh.insert_vertex(e, Scalar(0.5) * (points[mesh.vertex(e, 0)] +
+                                             points[mesh.vertex(e, 1)]));
     }
 
     // subdivide faces

@@ -5,6 +5,7 @@
 
 #include "pmp/io/helpers.h"
 
+#include <iostream>
 #include <limits>
 #include <map>
 

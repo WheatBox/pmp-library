@@ -130,7 +130,7 @@ void Polygonal::load_mesh(const std::filesystem::path& filename)
 
     // update scene center and bounds
     const BoundingBox bb = bounds(mesh_);
-    modelview_matrix_ = mat4::identity();
+    modelview_matrix_ = mat4(1.0f);
     set_scene((vec3)bb.center(), 0.5 * bb.size());
 
     // compute face & vertex normals, update face indices
@@ -328,12 +328,12 @@ void Polygonal::motion(double xpos, double ypos)
     if (move_mode_ && !handle_.empty())
     {
         const auto delta = translation(xpos, ypos);
-        delta_ += delta * 0.8;
+        delta_ += delta * 0.8f;
         status_ = "Dx: " + std::to_string(delta_[0]) +
                   " Dy: " + std::to_string(delta_[1]) +
                   " Dz: " + std::to_string(delta_[2]);
         for (auto v : handle_)
-            mesh_.position(v) += delta * 0.8;
+            mesh_.position(v) += delta * 0.8f;
         // remember points
         prev_point_2d_ = ivec2(xpos, ypos);
         prev_point_ok_ = map_to_sphere(prev_point_2d_, prev_point_3d_);
@@ -1180,7 +1180,7 @@ void Polygonal::split_edge()
                 if (selected[vv])
                 {
                     e = mesh_.find_edge(v, vv);
-                    Point p = (mesh_.position(v) + mesh_.position(vv)) * 0.5;
+                    Point p = (mesh_.position(v) + mesh_.position(vv)) * Scalar(0.5);
                     if (e.is_valid())
                     {
                         mesh_.split(e, p);
@@ -1327,7 +1327,7 @@ void Polygonal::shrink_selection()
 void Polygonal::reset_scene()
 {
     BoundingBox bb = bounds(mesh_);
-    modelview_matrix_ = mat4::identity();
+    modelview_matrix_ = mat4(1.0f);
     set_scene((vec3)bb.center(), 0.5f * bb.size());
     renderer_.update_opengl_buffers();
 }
@@ -1441,7 +1441,7 @@ Vertex Polygonal::pick_vertex(int x, int y)
 
     // ray direction
     vec3 ray_dir =
-        normalize(vec3(ray_world[0], ray_world[1], ray_world[2]) - cam_pos);
+        safe_normalize(vec3(ray_world[0], ray_world[1], ray_world[2]) - cam_pos);
 
     // re-build tree if necessary
     if (tree_ == nullptr)
@@ -1455,7 +1455,7 @@ Vertex Polygonal::pick_vertex(int x, int y)
     {
         // Find closest vertex of the hit face to the intersection point
         Face f(hit->face);
-        vec3 intersection = cam_pos + hit->t * ray_dir;
+        vec3 intersection = cam_pos + static_cast<float>(hit->t) * ray_dir;
         float min_dist = std::numeric_limits<float>::max();
         for (auto v : mesh_.vertices(f))
         {
@@ -1567,7 +1567,7 @@ void Polygonal::select_lasso(bool surface)
         if (surface)
         {
             // ray from camera to vertex
-            vec3 ray_dir = normalize(pos - cam_pos);
+            vec3 ray_dir = safe_normalize(pos - cam_pos);
             float dist_to_vertex = norm(pos - cam_pos);
 
             // intersect with mesh
@@ -1605,7 +1605,6 @@ vec3 Polygonal::translation(double xpos, double ypos)
     const ivec2 current_pos(xpos, ypos);
     float w = width();
     float h = height();
-    vec3 translation(0);
 
     if ((current_pos[0] < 0) || (current_pos[0] > w) || (current_pos[1] < 0) ||
         (current_pos[1] > h))
@@ -1618,8 +1617,8 @@ vec3 Polygonal::translation(double xpos, double ypos)
 
     mat4 M = projection_matrix_ * modelview_matrix_;
 
-    vec3 up(M(1, 0), M(1, 1), M(1, 2));
-    vec3 right(M(0, 0), M(0, 1), M(0, 2));
+    vec3 up(M[0][1], M[1][1], M[2][1]);
+    vec3 right(M[0][0], M[1][0], M[2][0]);
 
     return (-up * dy + right * dx);
 }

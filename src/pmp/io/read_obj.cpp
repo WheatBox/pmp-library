@@ -4,6 +4,10 @@
 #include "pmp/io/read_obj.h"
 #include "pmp/exceptions.h"
 
+#include <array>
+#include <cstring>
+#include <iostream>
+
 namespace pmp {
 
 void read_obj(SurfaceMesh& mesh, const std::filesystem::path& file)

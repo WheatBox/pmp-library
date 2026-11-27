@@ -22,6 +22,7 @@ Some parts of PMP depend on the following third-party libraries:
 
 | Library                                             | Description                       | Version     |
 | --------------------------------------------------- | --------------------------------- | ----------- |
+| [GLM](https://github.com/g-truc/glm)                | Vector and matrix types           | 1.0.3       |
 | [Eigen](http://eigen.tuxfamily.org)                 | C++ linear algebra library        | &ge; 3.4.0  |
 | [OpenGL](http://opengl.org)                         | Open Graphics Library             | &ge; 3.3    |
 | [GLAD](https://github.com/Dav1dde/glad)             | OpenGL loader library             | &ge; 2.0.8  |
@@ -30,6 +31,10 @@ Some parts of PMP depend on the following third-party libraries:
 | [Google Test](https://github.com/google/googletest) | C++ Test Framework                | &ge; 1.13.0 |
 
 By default, we include the corresponding libraries in our repository. Note that OpenGL and related dependencies are optional. They are only needed if you want to use the viewer classes. Google Test is optional as well and only required if you want to run the unit test suite.
+
+PMP bundles the GLM headers for offline builds and installs them with the
+library. Linking the CMake target `pmp` makes these headers available to
+consumers through standard includes such as `<glm/vec3.hpp>`.
 
 ## Configuration
 

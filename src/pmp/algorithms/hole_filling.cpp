@@ -2,11 +2,13 @@
 // SPDX-License-Identifier: MIT
 
 #include "pmp/algorithms/hole_filling.h"
+#include "pmp/eigen.h"
 
 #include <Eigen/Dense>
 #include <Eigen/Sparse>
 
 #include <limits>
+#include <numbers>
 #include <vector>
 
 #include "pmp/algorithms/fairing.h"
@@ -122,7 +124,8 @@ Scalar HoleFilling::compute_area(Vertex a, Vertex b, Vertex c) const
 
 Point HoleFilling::compute_normal(Vertex a, Vertex b, Vertex c) const
 {
-    return normalize(cross(points_[b] - points_[a], points_[c] - points_[a]));
+    return safe_normalize(
+        cross(points_[b] - points_[a], points_[c] - points_[a]));
 }
 
 Scalar HoleFilling::compute_angle(const Point& n1, const Point& n2) const
@@ -348,7 +351,7 @@ void HoleFilling::split_long_edges(const Scalar lmax)
 
                 if (distance(p0, p1) > lmax)
                 {
-                    mesh_.split(e, 0.5 * (p0 + p1));
+                    mesh_.split(e, Scalar(0.5) * (p0 + p1));
                     ok = false;
                 }
             }
@@ -505,7 +508,7 @@ void HoleFilling::relaxation()
         else
             triplets.emplace_back(i, idx[v], c);
 
-        B.row(i) = (Eigen::Vector3d)b;
+        B.row(i) = to_eigen<double>(b);
     }
 
     // solve least squares system
@@ -526,7 +529,7 @@ void HoleFilling::relaxation()
     // copy solution to mesh vertices
     for (int i = 0; i < n; ++i)
     {
-        points_[vertices[i]] = X.row(i);
+        points_[vertices[i]] = from_eigen<Point>(X.row(i));
     }
 
     // clean up
@@ -554,8 +557,8 @@ void HoleFilling::remove_caps()
             h = mesh_.next_halfedge(h);
             d = points_[vd = mesh_.to_vertex(h)];
 
-            a0 = dot(normalize(a - b), normalize(c - b));
-            a1 = dot(normalize(a - d), normalize(c - d));
+            a0 = dot(safe_normalize(a - b), safe_normalize(c - b));
+            a1 = dot(safe_normalize(a - d), safe_normalize(c - d));
 
             if (a0 < a1)
             {

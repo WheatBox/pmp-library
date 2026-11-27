@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 #include "pmp/algorithms/numerics.h"
+#include "pmp/eigen.h"
 
 namespace pmp {
 
@@ -134,7 +135,7 @@ void matrices_to_mesh(const Eigen::MatrixXd& V, const Eigen::MatrixXi& F,
 
     for (int i = 0; i < V.rows(); i++)
     {
-        auto p = static_cast<pmp::Point>(V.row(i));
+        auto p = from_eigen<Point>(V.row(i));
         mesh.add_vertex(p);
     }
 
@@ -152,7 +153,7 @@ void mesh_to_matrices(const pmp::SurfaceMesh& mesh, Eigen::MatrixXd& V,
 {
     V.resize(mesh.n_vertices(), 3);
     for (auto v : mesh.vertices())
-        V.row(v.idx()) = static_cast<Eigen::Vector3d>(mesh.position(v));
+        V.row(v.idx()) = to_eigen<double>(mesh.position(v));
 
     F.resize(mesh.n_faces(), 3);
     for (auto f : mesh.faces())
@@ -168,14 +169,14 @@ void coordinates_to_matrix(const SurfaceMesh& mesh, DenseMatrix& X)
 {
     X.resize(mesh.n_vertices(), 3);
     for (auto v : mesh.vertices())
-        X.row(v.idx()) = static_cast<Eigen::Vector3d>(mesh.position(v));
+        X.row(v.idx()) = to_eigen<double>(mesh.position(v));
 }
 
 void matrix_to_coordinates(const DenseMatrix& X, SurfaceMesh& mesh)
 {
     assert((size_t)X.rows() == mesh.n_vertices() && X.cols() == 3);
     for (auto v : mesh.vertices())
-        mesh.position(v) = X.row(v.idx());
+        mesh.position(v) = from_eigen<Point>(X.row(v.idx()));
 }
 
 } // namespace pmp

@@ -9,13 +9,25 @@ else()
 endif()
 
 target_compile_features(pmp PUBLIC cxx_std_20)
+if(PMP_SCALAR_TYPE EQUAL 64)
+  message(STATUS "Using 64-bit scalar type")
+  target_compile_definitions(pmp PUBLIC PMP_SCALAR_TYPE_64)
+endif()
+if(PMP_INDEX_TYPE EQUAL 64)
+  message(STATUS "Using 64-bit index type")
+  target_compile_definitions(pmp PUBLIC PMP_INDEX_TYPE_64)
+endif()
 target_include_directories(pmp PRIVATE ${PROJECT_SOURCE_DIR}/external)
-target_link_libraries(pmp PRIVATE predicates)
+set(PMP_GLM_DIR "${PROJECT_SOURCE_DIR}/external/glm-1.0.3")
+target_include_directories(
+  pmp SYSTEM PUBLIC $<BUILD_INTERFACE:${PMP_GLM_DIR}>
+                    $<INSTALL_INTERFACE:include/pmp/third_party>)
 
 if(NOT EMSCRIPTEN)
   find_package(OpenMP)
   if(OpenMP_CXX_FOUND)
     target_link_libraries(pmp PUBLIC OpenMP::OpenMP_CXX)
+    set(PMP_WITH_OPENMP ON PARENT_SCOPE)
   endif()
 endif()
 
@@ -43,6 +55,9 @@ if(NOT EMSCRIPTEN AND PMP_INSTALL)
     DESTINATION include)
 
   install(FILES ${HEADERS} DESTINATION include/pmp/)
+  install(DIRECTORY "${PMP_GLM_DIR}/glm" DESTINATION include/pmp/third_party)
+  install(FILES "${PMP_GLM_DIR}/copying.txt"
+          DESTINATION share/licenses/pmp RENAME glm.txt)
 else()
   target_include_directories(pmp PUBLIC ${EIGEN3_INCLUDE_DIR}
                                         ${CMAKE_CURRENT_SOURCE_DIR}/../)

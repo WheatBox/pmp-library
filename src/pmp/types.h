@@ -48,7 +48,7 @@ using IndexType = std::uint_least32_t;
 //! \brief Core data structure and utilities.
 //! \details The central class of the library is SurfaceMesh: \copybrief SurfaceMesh
 //!
-//! The Matrix class provides basic matrix and vector operations.
+//! Point, Normal, Color and TexCoord are packed GLM vectors.
 //!
 //! Utility classes:
 //!

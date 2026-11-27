@@ -3,6 +3,7 @@
 
 #include <pmp/surface_mesh.h>
 #include <pmp/io/io.h>
+#include <iostream>
 
 using namespace pmp;
 

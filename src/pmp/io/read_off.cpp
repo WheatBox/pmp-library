@@ -4,6 +4,7 @@
 #include "pmp/io/read_off.h"
 #include <bit>
 #include <filesystem>
+#include <iostream>
 #include "pmp/exceptions.h"
 #include "pmp/io/helpers.h"
 

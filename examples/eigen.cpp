@@ -1,39 +1,18 @@
 // Copyright 2023 the Polygon Mesh Processing Library developers.
 // SPDX-License-Identifier: MIT
 
-#include <pmp/surface_mesh.h>
-#include <pmp/io/io.h>
+#include <pmp/eigen.h>
+#include <pmp/types.h>
 
-#include <Eigen/Dense>
-
-// clang-format off
 int main()
 {
-{
-//! [eigen-construction]
-// construct form Eigen
-Eigen::Vector3d eigen_vector(1.0, 2.0, 3.0);
-pmp::dvec3 pmp_vector(eigen_vector);
-//! [eigen-construction]
-}
+    //! [eigen-construction]
+    Eigen::Vector3d eigen_vector(1.0, 2.0, 3.0);
+    auto point = pmp::from_eigen<pmp::Point>(eigen_vector);
+    //! [eigen-construction]
 
-{
-//! [eigen-assignment]
-// assign from Eigen
-Eigen::Vector3d eigen_vector(1.0, 2.0, 3.0);
-pmp::dvec3 pmp_vector;
-// ...
-pmp_vector = eigen_vector;
-//! [eigen-assignment]
+    //! [eigen-cast]
+    auto double_vector = pmp::to_eigen<double>(point);
+    //! [eigen-cast]
+    (void)double_vector;
 }
-
-{
-//! [eigen-cast]
-// cast to Eigen
-pmp::vec3 pmp_vector(1.0, 2.0, 3.0);
-auto eigen_vector = static_cast<Eigen::Vector3f>(pmp_vector);
-//! [eigen-cast]
-(void)eigen_vector;
-}
-}
-// clang-format on

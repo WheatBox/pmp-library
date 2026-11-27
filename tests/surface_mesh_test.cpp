@@ -320,7 +320,7 @@ TEST_F(SurfaceMeshTest, edge_split)
     auto e = mesh.find_edge(v0, v1);
     Point p0 = mesh.position(v0);
     Point p1 = mesh.position(v1);
-    Point p = (p0 + p1) * 0.5;
+    Point p = (p0 + p1) * Scalar(0.5);
     mesh.split(e, p);
     EXPECT_EQ(mesh.n_faces(), size_t(2));
 }

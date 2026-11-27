@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 #include "pmp/algorithms/parameterization.h"
+#include "pmp/eigen.h"
 #include "pmp/algorithms/laplace.h"
 
 #include <numbers>
@@ -144,7 +145,7 @@ void harmonic_parameterization(SurfaceMesh& mesh, bool use_uniform_weights)
     B.setZero();
     for (auto v : mesh.vertices())
         if (mesh.is_boundary(v))
-            B.row(v.idx()) = static_cast<Eigen::Vector2d>(tex[v]);
+            B.row(v.idx()) = to_eigen<double>(tex[v]);
 
     // solve system
     auto is_constrained = [&](unsigned int i) {
@@ -155,7 +156,7 @@ void harmonic_parameterization(SurfaceMesh& mesh, bool use_uniform_weights)
     // copy solution
     for (auto v : mesh.vertices())
         if (!mesh.is_boundary(v))
-            tex[v] = X.row(v.idx());
+            tex[v] = from_eigen<TexCoord>(X.row(v.idx()));
 }
 
 void lscm_parameterization(SurfaceMesh& mesh)
@@ -195,9 +196,10 @@ void lscm_parameterization(SurfaceMesh& mesh)
         auto c = (dvec3)pos[mesh.to_vertex(hc)];
 
         // calculate local coordinate system
-        dvec3 z = normalize(cross(normalize(c - b), normalize(a - b)));
-        const dvec3 x = normalize(b - a);
-        const dvec3 y = normalize(cross(z, x));
+        dvec3 z =
+            safe_normalize(cross(safe_normalize(c - b), safe_normalize(a - b)));
+        const dvec3 x = safe_normalize(b - a);
+        const dvec3 y = safe_normalize(cross(z, x));
 
         // calculate local vertex coordinates
         dvec2 a2d(0.0, 0.0);

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 #include "pmp/algorithms/curvature.h"
+#include "pmp/eigen.h"
 #include "pmp/exceptions.h"
 #include "pmp/algorithms/normals.h"
 #include "pmp/algorithms/differential_geometry.h"
@@ -217,9 +218,7 @@ void CurvatureAnalyzer::analyze_tensor(unsigned int post_smoothing_steps,
                 {
                     ev = evec[e];
                     beta = angle[e];
-                    for (int i = 0; i < 3; ++i)
-                        for (int j = 0; j < 3; ++j)
-                            tensor(i, j) += beta * ev[i] * ev[j];
+                    tensor += beta * glm::outerProduct(ev, ev);
                 }
 
                 // accumulate area

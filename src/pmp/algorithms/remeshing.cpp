@@ -6,6 +6,7 @@
 #include <cmath>
 
 #include <algorithm>
+#include <array>
 #include <memory>
 #include <limits>
 #include <numbers>
@@ -622,7 +623,7 @@ void Remeshing::project_to_reference(Vertex v)
     n = (n0 * b[0]);
     n += (n1 * b[1]);
     n += (n2 * b[2]);
-    n.normalize();
+    n = safe_normalize(n);
     assert(!std::isnan(n[0]));
 
     // interpolate sizing field
@@ -661,7 +662,7 @@ void Remeshing::split_long_edges()
                 is_feature = efeature_[e];
                 is_boundary = mesh_.is_boundary(e);
 
-                vnew = mesh_.add_vertex((p0 + p1) * 0.5f);
+                vnew = mesh_.add_vertex((p0 + p1) * Scalar(0.5));
                 mesh_.split(e, vnew);
 
                 // need normal or sizing for adaptive refinement
@@ -969,13 +970,13 @@ void Remeshing::tangential_smoothing(unsigned int iterations)
 
                             if (c == 0)
                             {
-                                t += normalize(points_[vv] - points_[v]);
+                                t += safe_normalize(points_[vv] - points_[v]);
                                 ++c;
                             }
                             else
                             {
                                 ++c;
-                                t -= normalize(points_[vv] - points_[v]);
+                                t -= safe_normalize(points_[vv] - points_[v]);
                             }
                         }
                     }
@@ -984,7 +985,7 @@ void Remeshing::tangential_smoothing(unsigned int iterations)
 
                     u *= (1.0 / ww);
                     u -= points_[v];
-                    t = normalize(t);
+                    t = safe_normalize(t);
                     u = t * dot(u, t);
 
                     update[v] = u;
@@ -1063,8 +1064,8 @@ void Remeshing::remove_caps()
             h = mesh_.next_halfedge(h);
             d = points_[vd = mesh_.to_vertex(h)];
 
-            a0 = dot(normalize(a - b), normalize(c - b));
-            a1 = dot(normalize(a - d), normalize(c - d));
+            a0 = dot(safe_normalize(a - b), safe_normalize(c - b));
+            a1 = dot(safe_normalize(a - d), safe_normalize(c - d));
 
             if (a0 < a1)
             {
@@ -1086,7 +1087,7 @@ void Remeshing::remove_caps()
 
                 // project v onto feature edge
                 if (efeature_[e])
-                    points_[v] = (a + c) * 0.5f;
+                    points_[v] = (a + c) * Scalar(0.5);
 
                 // flip
                 mesh_.flip(e);
@@ -1114,12 +1115,12 @@ Point Remeshing::minimize_squared_areas(Vertex v)
 
         // build squared cross-product-with-d matrix
         dmat3 D;
-        D(0, 0) = d[1] * d[1] + d[2] * d[2];
-        D(1, 1) = d[0] * d[0] + d[2] * d[2];
-        D(2, 2) = d[0] * d[0] + d[1] * d[1];
-        D(1, 0) = D(0, 1) = -d[0] * d[1];
-        D(2, 0) = D(0, 2) = -d[0] * d[2];
-        D(1, 2) = D(2, 1) = -d[1] * d[2];
+        D[0][0] = d[1] * d[1] + d[2] * d[2];
+        D[1][1] = d[0] * d[0] + d[2] * d[2];
+        D[2][2] = d[0] * d[0] + d[1] * d[1];
+        D[0][1] = D[1][0] = -d[0] * d[1];
+        D[0][2] = D[2][0] = -d[0] * d[2];
+        D[2][1] = D[1][2] = -d[1] * d[2];
         A += w * D;
 
         // build right-hand side
@@ -1129,7 +1130,7 @@ Point Remeshing::minimize_squared_areas(Vertex v)
     // compute minimizer
     try
     {
-        x = inverse(A) * b;
+        x = checked_inverse(A) * b;
     }
     catch (...)
     {
@@ -1167,7 +1168,7 @@ Point Remeshing::weighted_centroid(Vertex v)
         const double w =
             area / pow((vsizing_[v1] + vsizing_[v2] + vsizing_[v3]) / 3.0, 2.0);
 
-        p += w * b;
+        p += static_cast<Scalar>(w) * b;
         ww += w;
     }
 

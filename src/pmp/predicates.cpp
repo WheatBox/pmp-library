@@ -1,5 +1,6 @@
 
 #include <pmp/predicates.h>
+#include <glm/gtc/type_ptr.hpp>
 
 extern "C" {
 #include <predicates/predicates.h>
@@ -27,7 +28,8 @@ Orientation orient3d(const dvec3& a, const dvec3& b, const dvec3& c,
 {
     detail::ensure_predicates_initialized();
 
-    const double det = ::orient3d(a.data(), b.data(), c.data(), d.data());
+    const double det = ::orient3d(glm::value_ptr(a), glm::value_ptr(b),
+                                  glm::value_ptr(c), glm::value_ptr(d));
 
     if (det > 0.0)
         return Orientation::Positive;

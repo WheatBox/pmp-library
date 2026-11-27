@@ -4,6 +4,7 @@
 #include <pmp/surface_mesh.h>
 #include <pmp/io/io.h>
 
+#include <iostream>
 #include <unistd.h>
 
 using namespace pmp;

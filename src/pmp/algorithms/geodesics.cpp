@@ -97,7 +97,7 @@ void Geodesics::find_virtual_edges()
     Vertex vh0, vh1, vhn, start_vh0, start_vh1;
     Point pp, p0, p1, pn, p, d0, d1;
     Point X, Y;
-    vec2 v0, v1, vn, v, d;
+    Vector<Scalar, 2> v0, v1, vn, v, d;
     Scalar f, alpha, beta, tan_beta;
 
     const Scalar one(1.0), minus_one(-1.0);
@@ -120,8 +120,8 @@ void Geodesics::find_virtual_edges()
 
                 p0 = mesh_.position(vh0);
                 p1 = mesh_.position(vh1);
-                d0 = normalize(p0 - pp);
-                d1 = normalize(p1 - pp);
+                d0 = safe_normalize(p0 - pp);
+                d1 = safe_normalize(p1 - pp);
 
                 // obtuse angle ?
                 if (dot(d0, d1) < max_angle_cos)
@@ -133,8 +133,8 @@ void Geodesics::find_virtual_edges()
                     tan_beta = tan(beta);
 
                     // coord system
-                    X = normalize(d0 + d1);
-                    Y = normalize(cross(cross(d0, d1), X));
+                    X = safe_normalize(d0 + d1);
+                    Y = safe_normalize(cross(cross(d0, d1), X));
 
                     // 2D coords
                     d0 = p0 - pp;
@@ -161,7 +161,7 @@ void Geodesics::find_virtual_edges()
                         f = dot(d0, d1) / sqrnorm(d0);
                         p = p0 + f * d0;
                         v = v0 + f * d;
-                        d = normalize(vec2(d[1], -d[0]));
+                        d = safe_normalize(Vector<Scalar, 2>(d[1], -d[0]));
                         vn = v + d * norm(p - pn);
 
                         // point in tolerance?
@@ -456,7 +456,8 @@ Scalar Geodesics::distance(Vertex v0, Vertex v1, Vertex v2, Scalar r0,
     const double dijkstra = std::min(TA + b, TB + a);
 
     // obtuse angle -> fall back to Dijkstra
-    const double c = dot(normalize(A - C), normalize(B - C)); // cosine
+    const double c =
+        dot(safe_normalize(A - C), safe_normalize(B - C)); // cosine
     if (c < 0.0)
         return dijkstra;
 
@@ -570,8 +571,8 @@ void geodesics_heat(SurfaceMesh& mesh, const std::vector<Vertex>& seed)
     Eigen::VectorXd grad = G * heat;
     for (int i = 0; i < grad.rows(); i += 3)
     {
-        dvec3& g = *reinterpret_cast<dvec3*>(&grad[i]);
-        const double ng = norm(g);
+        auto g = grad.segment<3>(i);
+        const double ng = g.norm();
         if (ng > std::numeric_limits<double>::min())
         {
             g /= ng;

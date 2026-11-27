@@ -19,6 +19,7 @@ This project aims to adhere to [Semantic Versioning](https://semver.org/spec/v2.
 
 ### Changed
 
+- Use packed GLM types for PMP points, vectors, and fixed-size matrices. Matrix constructors and indexing follow GLM's column-first convention. See the [migration notes](docs/overview.md#fixed-size-math-types) and [Eigen conversions](docs/eigen.md).
 - Breaking change: The `visualization` component has been renamed to `viewers`. The corresponding library is `pmp_viewers`, includes are installed in `pmp/viewers`.
 - Upgrade C++ standard to C++20.
 - Remove `SurfaceMesh::property_stats()`.

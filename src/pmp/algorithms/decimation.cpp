@@ -975,18 +975,18 @@ bool Decimation::texcoord_check(Halfedge h)
     {
         if (texture_seams[mesh_.edge(seam2)])
         {
-            auto s1 = normalize(texcoords[seam1] -
-                                texcoords[mesh_.prev_halfedge(seam1)]);
-            auto s2 = normalize(texcoords[seam2] -
-                                texcoords[mesh_.prev_halfedge(seam2)]);
+            auto s1 = safe_normalize(texcoords[seam1] -
+                                     texcoords[mesh_.prev_halfedge(seam1)]);
+            auto s2 = safe_normalize(texcoords[seam2] -
+                                     texcoords[mesh_.prev_halfedge(seam2)]);
 
             // opposite uvs
             const Halfedge o_seam1 = mesh_.opposite_halfedge(seam1);
             const Halfedge o_seam2 = mesh_.opposite_halfedge(seam2);
-            auto o1 = normalize(texcoords[o_seam1] -
-                                texcoords[mesh_.prev_halfedge(o_seam1)]);
-            auto o2 = normalize(texcoords[o_seam2] -
-                                texcoords[mesh_.prev_halfedge(o_seam2)]);
+            auto o1 = safe_normalize(texcoords[o_seam1] -
+                                     texcoords[mesh_.prev_halfedge(o_seam1)]);
+            auto o2 = safe_normalize(texcoords[o_seam2] -
+                                     texcoords[mesh_.prev_halfedge(o_seam2)]);
 
             // check if the angle between the seam edge to be collapsed and the
             // seam edge prolonged is smaller than the allowed deviation

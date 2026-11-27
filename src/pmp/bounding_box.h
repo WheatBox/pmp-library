@@ -55,7 +55,7 @@ public:
     const Point& max() const { return max_; }
 
     //! Get center point.
-    Point center() const { return 0.5f * (min_ + max_); }
+    Point center() const { return Scalar(0.5) * (min_ + max_); }
 
     //! Indicate if the bounding box is empty.
     bool is_empty() const

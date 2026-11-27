@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 #include <pmp/surface_mesh.h>
+#include <iostream>
 
 using namespace pmp;
 

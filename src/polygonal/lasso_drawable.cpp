@@ -6,6 +6,8 @@
 #include "pmp/mat_vec.h"
 #include "pmp/viewers/gl.h"
 
+#include <array>
+
 namespace pmp {
 
 LassoDrawable::LassoDrawable() : lasso_vao_(0), lasso_vbo_(0), lasso_buffer_(0)

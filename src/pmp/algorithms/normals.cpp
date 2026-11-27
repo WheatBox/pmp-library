@@ -20,7 +20,7 @@ Normal face_normal(const SurfaceMesh& mesh, Face f)
 
     if (mesh.next_halfedge(h) == hend) // face is a triangle
     {
-        return normalize(cross(p2 -= p1, p0 -= p1));
+        return safe_normalize(cross(p2 -= p1, p0 -= p1));
     }
     else // face is a general polygon
     {
@@ -38,7 +38,7 @@ Normal face_normal(const SurfaceMesh& mesh, Face f)
                 cross(vpoint[mesh.from_vertex(fh)], vpoint[mesh.to_vertex(fh)]);
         }
 
-        return normalize(n);
+        return safe_normalize(n);
     }
 }
 
@@ -79,7 +79,7 @@ Normal vertex_normal(const SurfaceMesh& mesh, Vertex v)
                     // compute triangle or polygon normal
                     is_triangle = (mesh.next_halfedge(mesh.next_halfedge(
                                        mesh.next_halfedge(h))) == h);
-                    n = is_triangle ? normalize(cross(p1, p2))
+                    n = is_triangle ? safe_normalize(cross(p1, p2))
                                     : face_normal(mesh, mesh.face(h));
 
                     n *= angle;
@@ -88,7 +88,7 @@ Normal vertex_normal(const SurfaceMesh& mesh, Vertex v)
             }
         }
 
-        nn = normalize(nn);
+        nn = safe_normalize(nn);
     }
 
     return nn;
@@ -137,7 +137,7 @@ Normal corner_normal(const SurfaceMesh& mesh, Halfedge h, Scalar crease_angle)
                 // compute triangle or polygon normal
                 is_triangle = (mesh.next_halfedge(mesh.next_halfedge(
                                    mesh.next_halfedge(h))) == h);
-                n = is_triangle ? normalize(cross(p1, p2))
+                n = is_triangle ? safe_normalize(cross(p1, p2))
                                 : face_normal(mesh, mesh.face(h));
 
                 // check whether normal is within crease_angle bound
@@ -163,7 +163,7 @@ Normal corner_normal(const SurfaceMesh& mesh, Halfedge h, Scalar crease_angle)
             h = mesh.opposite_halfedge(mesh.next_halfedge(h));
         } while (h != hend);
 
-        nn = normalize(nn);
+        nn = safe_normalize(nn);
     }
 
     return nn;

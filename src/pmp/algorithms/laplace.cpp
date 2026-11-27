@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 #include "pmp/algorithms/laplace.h"
+#include "pmp/eigen.h"
 
 // #define TFEM
 
@@ -40,7 +41,7 @@ void compute_virtual_vertex(const DenseMatrix& poly, Eigen::VectorXd& weights)
     // setup array of positions and edges
     std::vector<dvec3> x(n), d(n);
     for (int i = 0; i < n; ++i)
-        x[i] = poly.row(i);
+        x[i] = from_eigen<dvec3>(poly.row(i));
     for (int i = 0; i < n; ++i)
         d[i] = x[(i + 1) % n] - x[i];
 
@@ -75,7 +76,8 @@ void triangle_mass_matrix(const Eigen::Vector3d& p0, const Eigen::Vector3d& p1,
                           const Eigen::Vector3d& p2, DiagonalMatrix& Mtri)
 {
     // three vertex positions
-    const std::array<dvec3, 3> p = {p0, p1, p2};
+    const std::array<dvec3, 3> p = {
+        from_eigen<dvec3>(p0), from_eigen<dvec3>(p1), from_eigen<dvec3>(p2)};
 
     // edge vectors
     std::array<dvec3, 3> e;
@@ -388,7 +390,7 @@ void divmass_matrix(const SurfaceMesh& mesh, DiagonalMatrix& M)
         polygon.resize(n, 3);
         for (int i = 0; i < n; ++i)
         {
-            polygon.row(i) = (Eigen::Vector3d)mesh.position(vertices[i]);
+            polygon.row(i) = to_eigen<double>(mesh.position(vertices[i]));
         }
 
         // compute position of virtual vertex
@@ -444,7 +446,7 @@ void mass_matrix(const SurfaceMesh& mesh, DiagonalMatrix& M)
         polygon.resize(n, 3);
         for (int i = 0; i < n; ++i)
         {
-            polygon.row(i) = (Eigen::Vector3d)mesh.position(vertices[i]);
+            polygon.row(i) = to_eigen<double>(mesh.position(vertices[i]));
         }
 
         // setup local mass matrix
@@ -505,7 +507,7 @@ void laplace_matrix(const SurfaceMesh& mesh, SparseMatrix& L, bool clamp)
         polygon.resize(n, 3);
         for (int i = 0; i < n; ++i)
         {
-            polygon.row(i) = (Eigen::Vector3d)mesh.position(vertices[i]);
+            polygon.row(i) = to_eigen<double>(mesh.position(vertices[i]));
         }
 
         // setup local laplace matrix
@@ -585,7 +587,7 @@ void gradient_matrix(const SurfaceMesh& mesh, SparseMatrix& G)
         polygon.resize(n, 3);
         for (int i = 0; i < n; ++i)
         {
-            polygon.row(i) = (Eigen::Vector3d)mesh.position(vertices[i]);
+            polygon.row(i) = to_eigen<double>(mesh.position(vertices[i]));
         }
 
         // setup local element matrix

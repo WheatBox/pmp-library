@@ -4,6 +4,7 @@
 #include "pmp/viewers/shader.h"
 #include "pmp/exceptions.h"
 
+#include <glm/gtc/type_ptr.hpp>
 #include <iostream>
 #include <fstream>
 #include <sstream>
@@ -264,7 +265,7 @@ void Shader::set_uniform(const char* name, const mat3& mat)
         std::cerr << "Invalid uniform location for: " << name << std::endl;
         return;
     }
-    glUniformMatrix3fv(location, 1, false, mat.data());
+    glUniformMatrix3fv(location, 1, false, glm::value_ptr(mat));
 }
 
 void Shader::set_uniform(const char* name, const mat4& mat)
@@ -277,7 +278,7 @@ void Shader::set_uniform(const char* name, const mat4& mat)
         std::cerr << "Invalid uniform location for: " << name << std::endl;
         return;
     }
-    glUniformMatrix4fv(location, 1, false, mat.data());
+    glUniformMatrix4fv(location, 1, false, glm::value_ptr(mat));
 }
 
 } // namespace pmp

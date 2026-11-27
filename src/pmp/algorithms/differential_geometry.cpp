@@ -259,7 +259,8 @@ Point laplace(const SurfaceMesh& mesh, Vertex v)
         {
             const auto weight = cotan_weight(mesh, mesh.edge(h));
             sum_weights += weight;
-            laplace += weight * mesh.position(mesh.to_vertex(h));
+            laplace +=
+                static_cast<Scalar>(weight) * mesh.position(mesh.to_vertex(h));
         }
 
         laplace -= sum_weights * mesh.position(v);

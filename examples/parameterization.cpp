@@ -103,7 +103,7 @@ void Viewer::draw(const std::string& draw_mode)
 
         // setup matrices
         mat4 P = ortho_matrix(0.0f, 1.0f, 0.0f, 1.0f, -1.0f, 1.0f);
-        mat4 M = mat4::identity();
+        mat4 M(1.0f);
 
         // draw mesh once more
         renderer_.draw(P, M, "Texture Layout");

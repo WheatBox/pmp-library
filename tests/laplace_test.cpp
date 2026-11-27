@@ -133,7 +133,7 @@ double eigenvalues_error(const SurfaceMesh& mesh)
 
 // pick n random edges and co-locate their two vertices
 void degenerate_some_edges(SurfaceMesh& mesh, unsigned int n = 10,
-                           double h = 1e-5)
+                           Scalar h = Scalar(1e-5))
 {
     const unsigned int n_edges = mesh.n_edges();
     while (n)
@@ -146,7 +146,7 @@ void degenerate_some_edges(SurfaceMesh& mesh, unsigned int n = 10,
         {
             Point p0 = mesh.position(v0);
             Point p1 = mesh.position(v1);
-            Point m = 0.5 * (p0 + p1);
+            Point m = Scalar(0.5) * (p0 + p1);
             Point d = p1 - p0;
             mesh.position(v0) = m - h * d;
             mesh.position(v1) = m + h * d;

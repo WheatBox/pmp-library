@@ -1,104 +1,58 @@
-
 // Copyright 2017-2021 the Polygon Mesh Processing Library developers.
 // SPDX-License-Identifier: MIT
 
 #include "gtest/gtest.h"
 
-#include <pmp/surface_mesh.h>
-#include <pmp/mat_vec.h>
-#include <vector>
+#include "pmp/eigen.h"
+#include "pmp/types.h"
 
 using namespace pmp;
 
-TEST(EigenTest, construct_from_eigen)
+TEST(EigenTest, convert_vector)
 {
-    {
-        Eigen::Vector2f eigenVec(1.0f, 2.0f);
-        vec2 pmpVec(eigenVec);
-        EXPECT_EQ(pmpVec[1], 2.0f);
-    }
-    {
-        Eigen::Vector3d eigenVec(1.0, 2.0, 3.0);
-        dvec3 pmpVec(eigenVec);
-        EXPECT_EQ(pmpVec[1], 2.0);
-    }
-    {
-        Eigen::Vector4i eigenVec(1, 2, 3, 4);
-        ivec4 pmpVec(eigenVec);
-        EXPECT_EQ(pmpVec[1], 2);
-    }
+    const Eigen::Vector4i integers(1, 2, 3, 4);
+    EXPECT_EQ(from_eigen<ivec4>(integers), ivec4(1, 2, 3, 4));
 
-    {
-        Eigen::Matrix2d eigenMat;
-        eigenMat << 1.0, 2.0, 3.0, 4.0;
-        mat2 pmpMat(eigenMat);
-        EXPECT_EQ(pmpMat(1, 1), 4.0);
-    }
-    {
-        Eigen::MatrixXd eigenMat(2, 2);
-        eigenMat << 1.0, 2.0, 3.0, 4.0;
-        mat2 pmpMat(eigenMat);
-        EXPECT_EQ(pmpMat(1, 1), 4.0);
-    }
+    Eigen::MatrixXd rows(2, 3);
+    rows << 1, 2, 3, 4, 5, 6;
+    const Point point = from_eigen<Point>(rows.row(1));
+    EXPECT_EQ(point, Point(4, 5, 6));
+    EXPECT_EQ(to_eigen<double>(point), Eigen::Vector3d(4, 5, 6));
+
+    const glm::vec2 v(1.25f, 2.5f);
+    static_assert(std::is_same_v<decltype(to_eigen(v)), Eigen::Vector2f>);
+    EXPECT_EQ(to_eigen(v), Eigen::Vector2f(1.25f, 2.5f));
 }
 
-TEST(EigenTest, assignment_from_eigen)
+TEST(EigenTest, convert_matrix)
 {
-    {
-        Eigen::Vector2f eigenVec(1.0f, 2.0f);
-        vec2 pmpVec;
-        pmpVec = eigenVec;
-        EXPECT_EQ(pmpVec[1], 2.0f);
-    }
-    {
-        Eigen::Vector3d eigenVec(1.0, 2.0, 3.0);
-        dvec3 pmpVec;
-        pmpVec = eigenVec;
-        EXPECT_EQ(pmpVec[1], 2.0);
-    }
-    {
-        Eigen::Vector4i eigenVec(1, 2, 3, 4);
-        ivec4 pmpVec;
-        pmpVec = eigenVec;
-        EXPECT_EQ(pmpVec[1], 2);
-    }
-
-    {
-        Eigen::Matrix2d eigenMat;
-        eigenMat << 1.0, 2.0, 3.0, 4.0;
-        mat2 pmpMat;
-        pmpMat = eigenMat;
-        EXPECT_EQ(pmpMat(1, 1), 4.0);
-    }
-    {
-        Eigen::MatrixXd eigenMat(2, 2);
-        eigenMat << 1.0, 2.0, 3.0, 4.0;
-        mat2 pmpMat = eigenMat;
-        EXPECT_EQ(pmpMat(1, 1), 4.0);
-    }
+    // A non-square, asymmetric matrix distinguishes GLM's column-first
+    // indexing from Eigen's (row, column) access.
+    Eigen::MatrixXd source(2, 3);
+    source << 1, 2, 3, 4, 5, 6;
+    auto m = from_eigen<glm::mat3x2>(source);
+    EXPECT_EQ(m[1], glm::vec2(2, 5));
+    EXPECT_EQ(to_eigen<double>(m), source);
 }
 
-TEST(EigenTest, cast_to_eigen)
+TEST(EigenTest, reject_incompatible_dimensions)
 {
-    {
-        vec2 pmpVec(1.0f, 2.0f);
-        auto eigenVec = static_cast<Eigen::Vector2f>(pmpVec);
-        EXPECT_EQ(eigenVec[1], 2.0f);
-    }
-    {
-        dvec3 pmpVec(1.0, 2.0, 3.0);
-        auto eigenVec = static_cast<Eigen::Vector3f>(pmpVec);
-        EXPECT_EQ(eigenVec[1], 2.0);
-    }
-    {
-        ivec4 pmpVec(1, 2, 3, 4);
-        auto eigenVec = static_cast<Eigen::Vector4i>(pmpVec);
-        EXPECT_EQ(eigenVec[1], 2);
-    }
+    Eigen::MatrixXd m = Eigen::MatrixXd::Zero(2, 2);
+    EXPECT_THROW(from_eigen<mat3>(m), InvalidInputException);
+    EXPECT_THROW(from_eigen<vec4>(m), InvalidInputException);
+}
 
-    {
-        dmat3 pmpMat{1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0};
-        auto eigenMat = static_cast<Eigen::Matrix3f>(pmpMat);
-        EXPECT_EQ(eigenMat(1, 1), 5.0);
-    }
+TEST(EigenTest, symmetric_eigendecomposition)
+{
+    const dmat3 m(dvec3(2, 1, 0), dvec3(1, 2, 0), dvec3(0, 0, -1));
+    double l1, l2, l3;
+    dvec3 v1, v2, v3;
+    ASSERT_TRUE(symmetric_eigendecomposition(m, l1, l2, l3, v1, v2, v3));
+    EXPECT_NEAR(l1, 3.0, 1e-12);
+    EXPECT_NEAR(l2, 1.0, 1e-12);
+    EXPECT_NEAR(l3, -1.0, 1e-12);
+    EXPECT_LT(glm::length(m * v1 - l1 * v1), 1e-12);
+    EXPECT_LT(glm::length(m * v2 - l2 * v2), 1e-12);
+    EXPECT_LT(glm::length(m * v3 - l3 * v3), 1e-12);
+    EXPECT_NEAR(glm::dot(glm::cross(v1, v2), v3), 1.0, 1e-12);
 }

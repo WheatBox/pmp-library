@@ -637,7 +637,7 @@ void Renderer::draw(const mat4& projection_matrix, const mat4& modelview_matrix,
     // setup matrices
     const mat4 mv_matrix = modelview_matrix;
     const mat4 mvp_matrix = projection_matrix * modelview_matrix;
-    const mat3 n_matrix = inverse(transpose(linear_part(mv_matrix)));
+    const mat3 n_matrix = checked_inverse(transpose(linear_part(mv_matrix)));
 
     // setup shader
     phong_shader_.use();

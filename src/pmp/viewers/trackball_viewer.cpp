@@ -5,6 +5,7 @@
 #include "pmp/stop_watch.h"
 #include <imgui.h>
 #include <algorithm>
+#include <array>
 #include <numbers>
 
 namespace pmp {
@@ -194,7 +195,7 @@ void TrackballViewer::init()
     glFrontFace(GL_CCW);
 
     // init modelview
-    modelview_matrix_ = mat4::identity();
+    modelview_matrix_ = mat4(1.0f);
 
 // turn on multi-sampling to anti-alias lines
 #ifndef __EMSCRIPTEN__
@@ -427,7 +428,7 @@ void TrackballViewer::touchmove(const EmscriptenTouchEvent* event)
                                                     event->touches[0].pageY);
         const vec2 pos1 = high_dpi_scaling() * vec2(event->touches[1].pageX,
                                                     event->touches[1].pageY);
-        const vec2 pos = 0.5 * (pos0 + pos1);
+        const vec2 pos = 0.5f * (pos0 + pos1);
         const float pinch_distance = distance(pos0, pos1);
 
         // pan
